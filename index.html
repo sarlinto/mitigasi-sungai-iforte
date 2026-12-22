@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Mitigasi Sungai" />
+  <meta name="theme-color" content="#E0F2FE" />
+  <title>Database Mitigasi Sungai</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+
+  <style>
+    :root {
+      --sky-50: #F0F9FF;
+      --sky-100: #E0F2FE;
+      --sky-200: #BAE6FD;
+      --sky-300: #7DD3FC;
+      --sky-500: #0EA5E9;
+      --sky-600: #0284C7;
+      --sky-700: #0369A1;
+      --mint-50: #F0FDF4;
+      --mint-100: #DCFCE7;
+      --mint-200: #BBF7D0;
+      --mint-500: #22C55E;
+      --mint-600: #16A34A;
+      --mint-700: #15803D;
+      --amber-100: #FEF3C7;
+      --amber-700: #B45309;
+      --indigo-100: #E0E7FF;
+      --indigo-700: #4338CA;
+      --rose-100: #FFE4E6;
+      --rose-700: #BE123C;
+      --teal-500: #14B8A6;
+
+      --text-main: #0F2942;
+      --text-sub: #476A8A;
+      --border: rgba(14, 165, 233, 0.24);
+      --glass-strong: rgba(255, 255, 255, 0.90);
+      --header-bg: rgba(240, 249, 255, 0.82);
+      --surface-soft: rgba(255, 255, 255, 0.88);
+      --sheet-bg: rgba(240, 249, 255, 0.95);
+      --frame-border: #FFFFFF;
+      --island-bg: #0F2942;
+      --shadow-sm: 0 4px 14px rgba(2, 132, 199, 0.10);
+      --shadow-md: 0 10px 28px rgba(3, 105, 161, 0.16);
+      --body-grad: linear-gradient(135deg, #DCFCE7 0%, #E0F2FE 52%, #CCFBF1 100%);
+
+      --river-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 900' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23DCFCE7'/%3E%3Cstop offset='42%25' stop-color='%23E0F2FE'/%3E%3Cstop offset='100%25' stop-color='%23CCFBF1'/%3E%3C/linearGradient%3E%3ClinearGradient id='water' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237DD3FC' stop-opacity='0.65'/%3E%3Cstop offset='55%25' stop-color='%2338BDF8' stop-opacity='0.52'/%3E%3Cstop offset='100%25' stop-color='%234ADE80' stop-opacity='0.42'/%3E%3C/linearGradient%3E%3ClinearGradient id='bank' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23BBF7D0' stop-opacity='0.52'/%3E%3Cstop offset='100%25' stop-color='%23BAE6FD' stop-opacity='0.35'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='430' height='900' fill='url(%23sky)'/%3E%3Ccircle cx='355' cy='90' r='58' fill='%23FFFFFF' fill-opacity='0.6'/%3E%3Cpath d='M0 240 Q120 190 230 235 T430 210 L430 900 L0 900 Z' fill='url(%23bank)'/%3E%3Cpath d='M165 0 C120 120 265 180 215 310 C165 440 70 500 135 645 C195 775 290 810 240 900 L330 900 C370 795 270 755 215 620 C165 495 260 430 295 295 C330 160 225 110 250 0 Z' fill='url(%23water)'/%3E%3C/svg%3E");
+    }
+
+    html[data-theme="dark"] {
+      --sky-50: #0F2336;
+      --sky-100: #13314A;
+      --sky-200: #1E496E;
+      --sky-300: #38BDF8;
+      --sky-500: #38BDF8;
+      --sky-600: #22C55E;
+      --sky-700: #86EFAC;
+      --mint-50: #0D291D;
+      --mint-100: #123A29;
+      --mint-200: #1E5C41;
+      --mint-500: #4ADE80;
+      --mint-600: #22C55E;
+      --mint-700: #86EFAC;
+      --amber-100: #3B2809;
+      --amber-700: #FCD34D;
+      --indigo-100: #1E2554;
+      --indigo-700: #A5B4FC;
+      --rose-100: #3F1220;
+      --rose-700: #FDA4AF;
+
+      --text-main: #ECFDF5;
+      --text-sub: #94B8CE;
+      --border: rgba(74, 222, 128, 0.22);
+      --glass-strong: rgba(13, 27, 42, 0.92);
+      --header-bg: rgba(10, 22, 36, 0.88);
+      --surface-soft: rgba(17, 36, 56, 0.92);
+      --sheet-bg: rgba(11, 24, 38, 0.96);
+      --frame-border: #1B334D;
+      --island-bg: #020817;
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.55);
+      --body-grad: radial-gradient(circle at top, #102A3F 0%, #071320 100%);
+
+      --river-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 900' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='dsky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%230B1D2E'/%3E%3Cstop offset='55%25' stop-color='%23081624'/%3E%3Cstop offset='100%25' stop-color='%23092421'/%3E%3C/linearGradient%3E%3ClinearGradient id='dwater' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230284C7' stop-opacity='0.32'/%3E%3Cstop offset='100%25' stop-color='%2316A34A' stop-opacity='0.24'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='430' height='900' fill='url(%23dsky)'/%3E%3Cpath d='M165 0 C120 120 265 180 215 310 C165 440 70 500 135 645 C195 775 290 810 240 900 L330 900 C370 795 270 755 215 620 C165 495 260 430 295 295 C330 160 225 110 250 0 Z' fill='url(%23dwater)'/%3E%3C/svg%3E");
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--body-grad);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .hidden { display: none !important; }
+    .device-stage { width: 100%; height: 100vh; display: flex; justify-content: center; align-items: center; }
+
+    .iphone-16-pro {
+      width: 100%;
+      height: 100vh;
+      background: var(--river-bg) center / cover no-repeat;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 540px) {
+      .iphone-16-pro {
+        width: 430px;
+        height: min(92vh, 880px);
+        border-radius: 44px;
+        border: 8px solid var(--frame-border);
+        box-shadow: var(--shadow-md), 0 0 0 1px var(--border);
+      }
+      .iphone-status-bar { display: flex !important; }
+      .iphone-home-indicator { display: block !important; }
+    }
+
+    .iphone-status-bar {
+      display: none; align-items: center; justify-content: space-between;
+      padding: 10px 24px 6px; background: var(--header-bg); backdrop-filter: blur(10px);
+      color: var(--text-main); font-size: 12px; font-weight: 700; z-index: 30;
+    }
+    .dynamic-island { width: 96px; height: 24px; background: var(--island-bg); border-radius: 99px; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; }
+    .island-camera { width: 8px; height: 8px; border-radius: 50%; background: #1E3A5F; border: 1.5px solid #4ADE80; }
+    .status-icons { display: flex; align-items: center; gap: 6px; font-size: 10px; }
+
+    .iphone-home-indicator {
+      display: none; position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+      width: 120px; height: 4px; background: var(--text-sub); opacity: 0.35; border-radius: 99px; z-index: 100; pointer-events: none;
+    }
+
+    .app-screen { flex: 1; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+
+    .app-header {
+      background: var(--header-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      padding: 12px 14px; border-bottom: 1px solid var(--border); z-index: 40; box-shadow: var(--shadow-sm);
+    }
+
+    .header-top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 13px;
+      background: linear-gradient(135deg, #22C55E 0%, #0EA5E9 55%, #14B8A6 100%);
+      color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(34, 197, 94, 0.28);
+    }
+    .brand-logo svg { width: 22px; height: 22px; }
+    .app-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .gps-status-pill {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700;
+      color: var(--mint-700); margin-top: 3px; cursor: pointer;
+      background: var(--mint-100); border: 1px solid var(--mint-200);
+      padding: 2px 9px; border-radius: 99px; max-width: 100%;
+    }
+    .gps-status-pill span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gps-dot { width: 7px; height: 7px; border-radius: 50%; background: #F59E0B; flex-shrink: 0; }
+    .gps-dot.active { background: #22C55E; box-shadow: 0 0 8px rgba(34, 197, 94, 0.75); }
+    .gps-dot.error { background: #EF4444; }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .icon-pill-btn {
+      width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--text-main);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
+      box-shadow: var(--shadow-sm); font-size: 16px; transition: transform 0.15s ease;
+    }
+    .icon-pill-btn:active { transform: scale(0.95); }
+    .icon-pill-btn svg { width: 18px; height: 18px; color: var(--mint-600); }
+    .drive-badge-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: #22C55E; border: 2px solid var(--surface-soft); }
+
+    .search-bar-form { display: flex; gap: 8px; position: relative; margin-bottom: 10px; }
+    .search-input-wrap { flex: 1; position: relative; display: flex; align-items: center; }
+    .search-icon { position: absolute; left: 13px; width: 17px; height: 17px; color: var(--mint-600); pointer-events: none; }
+    .search-input {
+      width: 100%; height: 42px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--text-main); padding: 0 36px 0 38px;
+      font-size: 13px; font-family: inherit; outline: none; box-shadow: var(--shadow-sm);
+    }
+    .search-input::placeholder { color: var(--text-sub); }
+    .clear-search-btn { position: absolute; right: 9px; width: 22px; height: 22px; border-radius: 50%; border: none; background: #94A3B8; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .clear-search-btn svg { width: 12px; height: 12px; }
+    .btn-ok-search {
+      height: 42px; padding: 0 16px; border-radius: 14px; border: none;
+      background: linear-gradient(135deg, #22C55E 0%, #0EA5E9 100%);
+      color: #fff; font-weight: 800; font-size: 13px; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+    }
+
+    .search-suggestions {
+      position: absolute; top: 46px; left: 0; right: 0; background: var(--glass-strong);
+      backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: var(--shadow-md); max-height: 240px; overflow-y: auto; z-index: 120;
+    }
+    .suggestion-item { padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .sugg-title { font-size: 13px; font-weight: 700; }
+    .sugg-sub { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+
+    .filter-strip-wrap { margin-top: 8px; }
+    .chip-scroll { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .chip-scroll::-webkit-scrollbar { display: none; }
+
+    .tenant-pill {
+      --dot-color: #22C55E;
+      display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--text-main); border-radius: 999px;
+      padding: 6px 11px; font-size: 11.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+    .tenant-pill.active {
+      background: linear-gradient(135deg, #22C55E 0%, #0284C7 100%);
+      color: #FFFFFF; border-color: transparent;
+    }
+    .tenant-pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dot-color); flex-shrink: 0; }
+    .tenant-pill.active .tenant-pill-dot { background: #FFFFFF; }
+    .tenant-pill-count { background: var(--mint-100); color: var(--mint-700); font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px; }
+    .tenant-pill.active .tenant-pill-count { background: rgba(255, 255, 255, 0.25); color: #FFFFFF; }
+    .tenant-pill[data-tone="tsel"] { --dot-color: #F43F5E; }
+    .tenant-pill[data-tone="xl"] { --dot-color: #10B981; }
+    .tenant-pill[data-tone="ioh"] { --dot-color: #F59E0B; }
+    .tenant-pill[data-tone="naked"] { --dot-color: #6366F1; }
+    .tenant-pill[data-tone="surge"] { --dot-color: #0EA5E9; }
+
+    .radius-pill-group { display: flex; gap: 3px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px; padding: 3px; }
+    .radius-btn { flex: 1; border: none; background: transparent; color: var(--text-sub); border-radius: 11px; padding: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .radius-btn.active { background: linear-gradient(135deg, #4ADE80 0%, #16A34A 100%); color: #FFFFFF; font-weight: 800; }
+
+    .main-content { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+    .map-section { flex: 1; position: relative; width: 100%; height: 100%; }
+    #map { width: 100%; height: 100%; z-index: 1; }
+
+    .map-top-overlay { position: absolute; top: 12px; left: 12px; z-index: 20; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .result-counter-badge { background: var(--glass-strong); backdrop-filter: blur(10px); padding: 6px 12px; border-radius: 99px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint-500); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28); }
+    .map-live-pill { background: var(--mint-100); color: var(--mint-700); border: 1px solid var(--mint-200); border-radius: 99px; padding: 5px 10px; font-size: 10.5px; font-weight: 800; }
+    .map-route-chip { background: #0284C7; color: #FFFFFF; border: none; border-radius: 99px; padding: 6px 11px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+    .map-sites-drawer { position: absolute; top: 56px; left: 12px; width: min(305px, calc(100% - 76px)); max-height: calc(100% - 74px); background: var(--sheet-bg); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow-md); z-index: 28; display: flex; flex-direction: column; overflow: hidden; }
+    .map-drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--surface-soft); }
+    .map-drawer-title { font-size: 12.5px; font-weight: 800; }
+    .map-drawer-close { width: 24px; height: 24px; border: none; border-radius: 99px; background: var(--mint-100); color: var(--mint-700); font-size: 15px; font-weight: 700; cursor: pointer; }
+    .map-drawer-list { overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .map-drawer-item { border: 1px solid var(--border); background: var(--surface-soft); border-radius: 12px; padding: 8px 10px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px; color: var(--text-main); }
+    .map-drawer-item-top { display: flex; justify-content: space-between; gap: 6px; font-size: 10.5px; color: var(--text-sub); font-weight: 700; }
+    .map-drawer-item-name { font-size: 12px; font-weight: 800; }
+    .map-drawer-item-meta { font-size: 10.5px; color: var(--text-sub); }
+
+    .map-side-controls { position: absolute; right: 12px; top: 12px; z-index: 22; display: flex; flex-direction: column; gap: 8px; }
+    .map-fab { width: 40px; height: 40px; border-radius: 13px; border: 1px solid var(--border); background: var(--glass-strong); backdrop-filter: blur(8px); color: var(--mint-600); box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .map-fab svg { width: 20px; height: 20px; }
+
+    .layer-switcher-wrap { position: relative; }
+    .layer-popover { position: absolute; right: 48px; top: 0; background: var(--glass-strong); border: 1px solid var(--border); border-radius: 14px; padding: 8px; width: 145px; box-shadow: var(--shadow-md); }
+    .layer-popover-title { font-size: 10px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; padding: 2px 6px 6px; }
+    .layer-option { width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 8px; border: none; background: transparent; font-size: 12px; font-weight: 700; color: var(--text-main); cursor: pointer; }
+    .layer-option.active { background: var(--mint-100); color: var(--mint-700); }
+    .layer-swatch { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--border); }
+    .swatch-std { background: #DCFCE7; }
+    .swatch-sat { background: #1E3A5F; }
+
+    .pin-summary-card { position: absolute; left: 12px; right: 12px; bottom: 12px; background: var(--glass-strong); backdrop-filter: blur(12px); border-radius: 20px; padding: 14px; box-shadow: var(--shadow-md); border: 1px solid var(--border); z-index: 30; }
+    .pin-card-close { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%; border: none; background: var(--mint-100); color: var(--mint-700); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .pin-card-close svg { width: 14px; height: 14px; }
+    .pin-card-header { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; padding-right: 26px; }
+
+    /* Badge tambahan */
+    .badge { font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .badge-tenant { background: var(--sky-100); color: var(--sky-700); border: 1px solid var(--sky-200); }
+    .badge-dist { background: var(--mint-100); color: var(--mint-700); border: 1px solid var(--mint-200); }
+    .badge-status-ok { background: var(--mint-100); color: var(--mint-700); border: 1px solid var(--mint-200); }
+    .badge-status-warn { background: var(--amber-100); color: var(--amber-700); }
+    .badge-status-info { background: var(--indigo-100); color: var(--indigo-700); }
+    .badge-drive { background: #CCFBF1; color: #0F766E; }
+
+    .pin-card-title { font-size: 15px; font-weight: 800; }
+    .pin-card-sub { font-size: 11.5px; color: var(--text-sub); margin: 2px 0 10px; }
+    .pin-card-actions { display: flex; gap: 8px; }
+    .btn-route-sm, .btn-detail-sm { flex: 1; height: 38px; border-radius: 12px; font-size: 12.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border: none; }
+    .btn-route-sm { background: var(--mint-100); color: var(--mint-700); }
+    .btn-route-sm.active { background: #0284C7; color: #FFFFFF; }
+    .btn-detail-sm { background: linear-gradient(135deg, #22C55E 0%, #0EA5E9 100%); color: #fff; }
+
+    .bottom-sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--sheet-bg); backdrop-filter: blur(14px); border-top-left-radius: 24px; border-top-right-radius: 24px; border-top: 1px solid var(--border); box-shadow: var(--shadow-md); z-index: 35; display: flex; flex-direction: column; height: 56%; }
+    .sheet-handle-area { padding: 8px 16px 10px; background: var(--surface-soft); border-top-left-radius: 24px; border-top-right-radius: 24px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .sheet-grabber { width: 38px; height: 4px; border-radius: 99px; background: var(--mint-500); opacity: 0.6; margin: 0 auto 8px; }
+    .sheet-header-row { display: flex; align-items: center; justify-content: space-between; }
+    .sheet-title { font-size: 13.5px; font-weight: 800; }
+    .sheet-subtitle { font-size: 11px; color: var(--text-sub); }
+    .sheet-toggle-btn { border: 1px solid var(--border); background: var(--mint-100); color: var(--mint-700); border-radius: 99px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .site-list-scroll { flex: 1; overflow-y: auto; padding: 10px 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+
+    .site-card-ref { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 16px; padding: 13px 14px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 7px; cursor: pointer; }
+    .site-ref-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--text-sub); font-weight: 600; flex-wrap: wrap; }
+    .site-ref-top strong { color: var(--text-main); font-weight: 800; }
+    .site-ref-title { font-size: 15px; font-weight: 800; line-height: 1.25; }
+    .site-ref-ids { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-sub); font-weight: 600; flex-wrap: wrap; }
+    .site-ref-actions { display: flex; align-items: center; gap: 8px; margin-top: 2px; flex-wrap: wrap; }
+    .btn-ref-detail { border: none; background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%); color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 7px 14px; border-radius: 10px; cursor: pointer; }
+    .btn-ref-map { border: 1px solid var(--border); background: var(--sky-100); color: var(--sky-700); font-size: 12px; font-weight: 700; padding: 6px 13px; border-radius: 10px; cursor: pointer; }
+    .site-ref-dist { margin-left: auto; }
+
+    .database-view { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 14px 14px 0; }
+    .db-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .db-header h2 { font-size: 18px; font-weight: 800; }
+    .db-header p { font-size: 11.5px; color: var(--text-sub); }
+    .db-sync-btn { background: linear-gradient(135deg, #22C55E 0%, #0EA5E9 100%); color: #fff; border: none; border-radius: 12px; padding: 8px 13px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .db-toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
+    .db-toolbar input, .db-toolbar select { height: 38px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-soft); padding: 0 10px; font-size: 12.5px; font-family: inherit; color: var(--text-main); }
+    .db-toolbar input { flex: 1; }
+    .db-list-container { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 16px; }
+
+    .bottom-nav { height: 64px; background: var(--header-bg); backdrop-filter: blur(14px); border-top: 1px solid var(--border); display: flex; z-index: 45; padding: 4px 10px env(safe-area-inset-bottom, 0); gap: 8px; }
+    .nav-tab { flex: 1; border: none; background: transparent; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; color: var(--text-sub); font-family: inherit; }
+    .nav-tab.active { color: var(--mint-700); background: var(--mint-100); border: 1px solid var(--mint-200); }
+    .nav-icon { font-size: 17px; }
+    .nav-label { font-size: 11px; font-weight: 800; }
+
+    .detail-page { position: absolute; inset: 0; background: var(--river-bg) center / cover no-repeat; z-index: 60; display: flex; flex-direction: column; }
+    .detail-topbar { height: 56px; background: var(--header-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 12px; }
+    .detail-back-btn, .detail-top-route { border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-main); padding: 6px 11px; border-radius: 11px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; cursor: pointer; }
+    .detail-top-route { background: var(--mint-100); color: var(--mint-700); border-color: var(--mint-200); }
+    .detail-back-btn svg { width: 15px; height: 15px; }
+    .detail-topbar-title { font-size: 13.5px; font-weight: 800; }
+
+    .detail-scroll-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .detail-hero-card, .detail-card { background: var(--glass-strong); backdrop-filter: blur(10px); border-radius: 18px; padding: 14px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+    .detail-badges-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .detail-site-name { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+    .detail-ids-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .copy-chip { border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-main); border-radius: 8px; padding: 5px 9px; font-size: 11px; cursor: pointer; }
+    .detail-distance-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--border); flex-wrap: wrap; }
+    .dist-label { display: block; font-size: 10.5px; color: var(--text-sub); }
+    .dist-value { font-size: 15px; font-weight: 800; color: var(--mint-600); }
+    .btn-open-gmaps { border: none; background: linear-gradient(135deg, #22C55E 0%, #0EA5E9 100%); color: #fff; padding: 8px 13px; border-radius: 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    .detail-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .detail-card-head.space-between { justify-content: space-between; }
+    .head-left { display: flex; align-items: center; gap: 8px; }
+    .detail-card-head h3 { font-size: 13.5px; font-weight: 800; }
+
+    .tech-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .tech-item { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .tech-label { font-size: 10px; font-weight: 600; color: var(--text-sub); }
+    .tech-val { font-size: 12px; font-weight: 700; margin-top: 2px; word-break: break-word; }
+
+    .upload-controls-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .photo-cat-select { flex: 1; min-width: 130px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-soft); padding: 0 8px; font-size: 12px; font-weight: 600; color: var(--text-main); }
+    .btn-upload-photo { height: 36px; padding: 0 12px; border-radius: 10px; border: none; background: linear-gradient(135deg, #22C55E 0%, #0284C7 100%); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .upload-hint { font-size: 10.5px; color: var(--text-sub); margin-top: 6px; }
+    .photo-gallery-grid { margin-top: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .gallery-thumb { aspect-ratio: 1; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); cursor: pointer; }
+    .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .modal-backdrop, .lightbox-backdrop { position: absolute; inset: 0; background: rgba(2, 8, 23, 0.55); backdrop-filter: blur(4px); z-index: 80; display: flex; align-items: flex-end; justify-content: center; }
+    .lightbox-backdrop { align-items: center; flex-direction: column; padding: 16px; background: rgba(2, 8, 23, 0.92); }
+    .lightbox-backdrop img { max-width: 100%; max-height: 75%; border-radius: 12px; }
+    .lightbox-caption { color: #fff; font-size: 12px; margin-top: 10px; text-align: center; }
+    .lightbox-close { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.2); color: #fff; font-size: 22px; cursor: pointer; }
+
+    .modal-sheet { width: 100%; background: var(--sheet-bg); border-top: 1px solid var(--border); border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 18px 16px 24px; max-height: 85%; overflow-y: auto; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .modal-close { border: none; background: var(--mint-100); color: var(--mint-700); width: 28px; height: 28px; border-radius: 50%; font-size: 20px; cursor: pointer; }
+    .modal-desc { font-size: 12px; color: var(--text-sub); margin-bottom: 12px; line-height: 1.45; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+    .form-group input { width: 100%; height: 38px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-main); border-radius: 10px; padding: 0 10px; font-size: 12.5px; font-family: inherit; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .btn-secondary, .btn-primary-orange { flex: 1; height: 40px; border-radius: 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: none; }
+    .btn-secondary { background: var(--surface-soft); color: var(--text-main); border: 1px solid var(--border); }
+    .btn-primary-orange { background: linear-gradient(135deg, #22C55E 0%, #0284C7 100%); color: #fff; }
+
+    .toast-banner { position: absolute; bottom: 76px; left: 50%; transform: translateX(-50%); background: #0F2942; color: #ECFDF5; border: 1px solid var(--mint-500); padding: 9px 16px; border-radius: 99px; font-size: 12px; font-weight: 700; z-index: 120; box-shadow: var(--shadow-md); max-width: 90%; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="device-stage">
+    <div class="iphone-16-pro" id="appShell">
+      <div class="iphone-status-bar" aria-hidden="true">
+        <span class="status-time" id="statusTime">01.30</span>
+        <div class="dynamic-island"><span class="island-camera"></span></div>
+        <div class="status-icons"><span>5G</span><span>100%</span></div>
+      </div>
+
+      <div class="app-screen">
+        <header class="app-header">
+          <div class="header-top-row">
+            <div class="brand-wrap">
+              <div class="brand-logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2L12 22" /><path d="M7 22L12 7L17 22" /><path d="M8.5 16H15.5" />
+                  <circle cx="12" cy="5" r="2" fill="currentColor" />
+                </svg>
+              </div>
+              <div style="min-width:0;">
+                <h1 class="app-title">Database Mitigasi Sungai</h1>
+                <div class="gps-status-pill" id="gpsStatusPill" title="Ketuk untuk perbarui GPS">
+                  <span class="gps-dot" id="gpsDot"></span>
+                  <span id="gpsStatusText">Mendeteksi GPS...</span>
+                </div>
+              </div>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="icon-pill-btn" id="btnThemeToggle" title="Ganti Mode Gelap / Terang" aria-label="Ganti Tema">🌙</button>
+              <button type="button" class="icon-pill-btn" id="btnDriveSettings" title="Pengaturan Sheet & Drive" aria-label="Pengaturan">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2L2 19h20L12 2z" /><path d="M8 14l4-7 4 7" />
+                </svg>
+                <span class="drive-badge-dot" id="driveStatusDot"></span>
+              </button>
+            </div>
+          </div>
+
+          <form class="search-bar-form" id="searchForm" autocomplete="off">
+            <div class="search-input-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+              </svg>
+              <input type="text" id="searchInput" class="search-input" placeholder="Cari Site ID, Nama Site, atau Tenant..." />
+              <button type="button" class="clear-search-btn hidden" id="clearSearchBtn" aria-label="Hapus pencarian">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12" /></svg>
+              </button>
+            </div>
+            <button type="submit" class="btn-ok-search" id="btnOkSearch">OK</button>
+            <div class="search-suggestions hidden" id="searchSuggestions" role="listbox"></div>
+          </form>
+
+          <div class="filter-strip-wrap">
+            <div class="chip-scroll" id="tenantFilterList" role="tablist" aria-label="Filter Tenant"></div>
+          </div>
+
+          <div class="filter-strip-wrap radius-strip">
+            <div class="radius-pill-group" id="radiusFilterGroup" aria-label="Filter Radius">
+              <button type="button" class="radius-btn active" data-radius="all">Semua</button>
+              <button type="button" class="radius-btn" data-radius="1">1 km</button>
+              <button type="button" class="radius-btn" data-radius="3">3 km</button>
+              <button type="button" class="radius-btn" data-radius="5">5 km</button>
+              <button type="button" class="radius-btn" data-radius="10">10 km</button>
+            </div>
+          </div>
+        </header>
+
+        <main class="main-content" id="berandaView">
+          <section class="map-section" id="mapSection">
+            <div id="map"></div>
+
+            <div class="map-top-overlay">
+              <div class="result-counter-badge" id="resultCounterBadge" role="button" tabindex="0">
+                <span class="pulse-dot"></span>
+                <span id="resultCountText">0 Site</span>
+              </div>
+              <span class="map-live-pill">🌿 Mitigasi Aktif</span>
+              <button type="button" class="map-route-chip hidden" id="btnClearRoute">Hapus Rute &times;</button>
+            </div>
+
+            <aside class="map-sites-drawer hidden" id="mapSitesDrawer" aria-label="Daftar Site Terfilter">
+              <div class="map-drawer-head">
+                <span class="map-drawer-title" id="mapDrawerTitle">0 Site</span>
+                <button type="button" class="map-drawer-close" id="btnCloseMapDrawer" aria-label="Tutup daftar site">&times;</button>
+              </div>
+              <div class="map-drawer-list" id="mapDrawerList"></div>
+            </aside>
+
+            <div class="map-side-controls">
+              <div class="layer-switcher-wrap">
+                <button type="button" class="map-fab" id="btnLayerMenu" title="Mode Peta" aria-label="Mode Peta">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2" /><polyline points="2 17 12 22 22 17" /><polyline points="2 12 12 17 22 12" />
+                  </svg>
+                </button>
+                <div class="layer-popover hidden" id="layerPopover">
+                  <div class="layer-popover-title">Mode Peta</div>
+                  <button type="button" class="layer-option active" data-layer="standard"><span class="layer-swatch swatch-std"></span><span>OSM Standar</span></button>
+                  <button type="button" class="layer-option" data-layer="satellite"><span class="layer-swatch swatch-sat"></span><span>Satelit</span></button>
+                </div>
+              </div>
+
+              <button type="button" class="map-fab" id="btnLocateMe" title="Lokasi Saya" aria-label="Lokasi Saya">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /><circle cx="12" cy="12" r="7" />
+                </svg>
+              </button>
+
+              <button type="button" class="map-fab" id="btnOpenNearbySheet" title="Daftar Site Terdekat" aria-label="Daftar Site Terdekat">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" />
+                  <circle cx="4" cy="6" r="1.5" fill="currentColor" /><circle cx="4" cy="12" r="1.5" fill="currentColor" /><circle cx="4" cy="18" r="1.5" fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="pin-summary-card hidden" id="pinSummaryCard">
+              <button type="button" class="pin-card-close" id="btnClosePinCard" aria-label="Tutup ringkasan">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12" /></svg>
+              </button>
+              <div class="pin-card-header">
+                <span class="badge badge-tenant" id="pinCardTenant">-</span>
+                <span class="badge badge-dist" id="pinCardDistance">-</span>
+                <span class="badge badge-status-ok" id="pinCardArea">-</span>
+              </div>
+              <h3 class="pin-card-title" id="pinCardName">Site Name</h3>
+              <p class="pin-card-sub" id="pinCardCoords">-</p>
+              <div class="pin-card-actions">
+                <button type="button" class="btn-route-sm" id="pinCardRouteBtn">Rute Maps</button>
+                <button type="button" class="btn-detail-sm" id="pinCardDetailBtn">Detail Site</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="bottom-sheet hidden" id="bottomSheet" data-state="expanded">
+            <div class="sheet-handle-area" id="sheetHandle" role="button" tabindex="0">
+              <div class="sheet-grabber"></div>
+              <div class="sheet-header-row">
+                <div>
+                  <h2 class="sheet-title">Daftar Site Terdekat</h2>
+                  <span class="sheet-subtitle" id="sheetSubtitle">Diurutkan dari lokasi Anda</span>
+                </div>
+                <button type="button" class="sheet-toggle-btn" id="btnToggleSheet">Sembunyikan</button>
+              </div>
+            </div>
+            <div class="site-list-scroll" id="siteListContainer"></div>
+          </section>
+        </main>
+
+        <section id="databaseView" class="database-view hidden" aria-label="Database Site">
+          <div class="db-header">
+            <div>
+              <h2>Database Mitigasi</h2>
+              <p id="dbSummaryText">Memuat data Google Sheet...</p>
+            </div>
+            <button type="button" id="btnDbSync" class="db-sync-btn">Sync Sheet</button>
+          </div>
+
+          <div class="db-toolbar">
+            <input type="search" id="dbSearchInput" placeholder="Cari No, PTI, Site ID..." />
+            <select id="dbTenantSelect" aria-label="Filter Tenant Database">
+              <option value="Semua">Semua Tenant</option>
+            </select>
+          </div>
+
+          <div id="dbListContainer" class="db-list-container"></div>
+        </section>
+
+        <nav class="bottom-nav" aria-label="Navigasi Utama">
+          <button type="button" class="nav-tab active" data-tab="beranda"><span class="nav-icon">🗺️</span><span class="nav-label">Beranda</span></button>
+          <button type="button" class="nav-tab" data-tab="database"><span class="nav-icon">🗃️</span><span class="nav-label">Database</span></button>
+        </nav>
+
+        <section class="detail-page hidden" id="detailPage" aria-hidden="true">
+          <div class="detail-topbar">
+            <button type="button" class="detail-back-btn" id="btnDetailBack">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 18-6-6 6-6" /></svg>
+              <span>Kembali</span>
+            </button>
+            <div class="detail-topbar-title">Detail Data Site</div>
+            <a href="#" target="_blank" rel="noopener noreferrer" class="detail-top-route" id="detailTopRouteBtn">Rute</a>
+          </div>
+
+          <div class="detail-scroll-body">
+            <div class="detail-hero-card">
+              <div class="detail-badges-row" id="detailBadgesRow"></div>
+              <h2 class="detail-site-name" id="detailSiteName">-</h2>
+              <div class="detail-ids-row">
+                <button type="button" class="copy-chip" id="copySiteIdBtn"><span>Site ID: <strong id="detailSiteId">-</strong></span></button>
+                <button type="button" class="copy-chip" id="copyProtelindoBtn"><span>Site ID PTI: <strong id="detailProtelindoId">-</strong></span></button>
+              </div>
+              <div class="detail-distance-bar">
+                <div>
+                  <span class="dist-label">Jarak dari titik acuan</span>
+                  <span class="dist-value" id="detailDistance">-</span>
+                </div>
+                <button type="button" class="btn-open-gmaps" id="detailGmapsBtn">Rute di Peta</button>
+              </div>
+            </div>
+
+            <div class="detail-card">
+              <div class="detail-card-head"><span>📡</span><h3>Informasi Teknis &amp; Mitigasi</h3></div>
+              <div class="tech-grid" id="detailTechGrid"></div>
+            </div>
+
+            <div class="detail-card">
+              <div class="detail-card-head space-between">
+                <div class="head-left"><span>📸</span><h3>Galeri Foto Site</h3></div>
+                <span class="badge badge-drive" id="photoSyncPill">● Google Drive</span>
+              </div>
+
+              <div class="upload-controls-row">
+                <input type="file" id="photoFileInput" accept="image/*" capture="environment" class="hidden" />
+                <select id="photoCategorySelect" class="photo-cat-select">
+                  <option value="Foto Mitigasi Sungai">Foto Mitigasi Sungai</option>
+                </select>
+                <button type="button" class="btn-upload-photo" id="btnAddPhoto">Tambah Foto</button>
+              </div>
+              <p class="upload-hint">Foto otomatis tersimpan di subfolder per Site ID di Google Drive Mitigasi Sungai.</p>
+              <div class="photo-gallery-grid" id="photoGalleryGrid"></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="modal-backdrop hidden" id="driveModal">
+          <div class="modal-sheet">
+            <div class="modal-head">
+              <h3>Koneksi Google Sheet &amp; Drive</h3>
+              <button type="button" class="modal-close" id="btnCloseDriveModal">&times;</button>
+            </div>
+            <p class="modal-desc">Pastikan Web App URL mengarah ke deploy terbaru dari <code>Kode.gs</code> dengan ID folder Drive di bawah.</p>
+            <div class="form-group">
+              <label for="gasUrlInput">Google Apps Script Web App URL</label>
+              <input type="text" id="gasUrlInput" />
+            </div>
+            <div class="form-group">
+              <label for="driveFolderIdInput">ID Folder Google Drive Utama</label>
+              <input type="text" id="driveFolderIdInput" value="1TxtbxHhloQNTA5GhtYgvypRp_QJckR4D" />
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="btn-secondary" id="btnCancelModal">Tutup</button>
+              <button type="button" class="btn-primary-orange" id="btnSaveDriveConfig">Simpan &amp; Sync</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lightbox-backdrop hidden" id="photoLightbox">
+          <button type="button" class="lightbox-close" id="btnCloseLightbox">&times;</button>
+          <img src="" alt="Preview Foto Site" id="lightboxImg" />
+          <div class="lightbox-caption" id="lightboxCaption"></div>
+        </div>
+
+        <div class="toast-banner hidden" id="toastBanner"></div>
+      </div>
+
+      <div class="iphone-home-indicator" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script>
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxvPZLJzvs1fQaPgb8BKtqXmARQ4zFlDc27yCpFwHI_H1yb-E3pGzzH8z0nHdD60d1AQw/exec";
+    const DEFAULT_DRIVE_FOLDER_ID = "1TxtbxHhloQNTA5GhtYgvypRp_QJckR4D";
+    const STORAGE_KEY_URL = "iforte_mitigasi_gas_url";
+    const STORAGE_KEY_CACHE = "iforte_mitigasi_sites_cache";
+    const STORAGE_KEY_DRIVE_FOLDER_ID = "iforte_mitigasi_drive_folder_id";
+    const STORAGE_KEY_THEME = "iforte_mitigasi_theme";
+
+    const state = {
+      theme: localStorage.getItem(STORAGE_KEY_THEME) || "light",
+      gasUrl: localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_GAS_URL,
+      driveFolderId: localStorage.getItem(STORAGE_KEY_DRIVE_FOLDER_ID) || DEFAULT_DRIVE_FOLDER_ID,
+      sites: [],
+      filteredSites: [],
+      activeTenant: "Semua",
+      activeRadius: "all",
+      searchQuery: "",
+      userLocation: { lat: -6.2859, lng: 106.9446 },
+      origin: { lat: -6.2859, lng: 106.9446, label: "Lokasi GPS Anda", isCustom: false },
+      selectedSite: null,
+      routedSiteKey: null,
+      routeLayer: null,
+      map: null,
+      markersLayer: null,
+      tileLayers: {},
+      activeLayerName: "standard",
+      originMarker: null,
+      radiusCircle: null,
+      toastTimer: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg, duration = 2600) {
+      const el = $("toastBanner");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => el.classList.add("hidden"), duration);
+    }
+
+    function applyTheme(theme, notify = false) {
+      state.theme = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", state.theme);
+      localStorage.setItem(STORAGE_KEY_THEME, state.theme);
+      $("btnThemeToggle").textContent = state.theme === "dark" ? "☀️" : "🌙";
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", state.theme === "dark" ? "#0B1D2E" : "#DCFCE7");
+
+      if (state.map && state.tileLayers.standard && state.tileLayers.satellite) {
+        if (state.activeLayerName === "standard") {
+          const pane = state.tileLayers.standard.getPane();
+          if (pane) pane.style.filter = state.theme === "dark" ? "invert(0.92) hue-rotate(180deg) brightness(0.92) contrast(1.06)" : "none";
+        }
+      }
+      if (notify) showToast(state.theme === "dark" ? "Mode Gelap aktif" : "Mode Terang aktif");
+    }
+
+    function getStatusBadgeClass(status) {
+      const s = String(status || "").toLowerCase();
+      if (s.includes("aman") || s.includes("selesai") || s.includes("ok") || s.includes("mitigasi")) return "badge-status-ok";
+      if (s.includes("kritis") || s.includes("rawan") || s.includes("tinggi") || s.includes("belum")) return "badge-status-warn";
+      return "badge-status-info";
+    }
+
+    function updateClock() {
+      const now = new Date();
+      if ($("statusTime")) {
+        $("statusTime").textContent = `${String(now.getHours()).padStart(2, "0")}.${String(now.getMinutes()).padStart(2, "0")}`;
+      }
+    }
+
+    function updateGpsPillText(label) {
+      $("gpsStatusText").textContent = `${label} (${state.origin.lat.toFixed(4)}, ${state.origin.lng.toFixed(4)})`;
+    }
+
+    function calcDistanceKm(lat1, lon1, lat2, lon2) {
+      if (lat1 == null || lon1 == null || lat2 == null || lon2 == null) return Infinity;
+      const R = 6378.137;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+      return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function formatDistance(km) {
+      if (!isFinite(km)) return "Koordinat -";
+      return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(2)} km`;
+    }
+
+    function getMapsUrl(lat, lng) {
+      if (lat == null || lng == null) return "#";
+      const dest = `${Number(lat)},${Number(lng)}`;
+      const origin = (state.origin && Number.isFinite(state.origin.lat) && Number.isFinite(state.origin.lng))
+        ? `&origin=${encodeURIComponent(`${state.origin.lat},${state.origin.lng}`)}` : "";
+      return `https://www.google.com/maps/dir/?api=1${origin}&destination=${encodeURIComponent(dest)}&travelmode=driving`;
+    }
+
+    function getSiteKey(site) {
+      return `${site.site_id || ""}::${site.site_id_pti || site.prt_id || ""}::${site.site_name || ""}`;
+    }
+
+    function clearRouteInLeaflet() {
+      if (state.routeLayer && state.map) { state.map.removeLayer(state.routeLayer); state.routeLayer = null; }
+      state.routedSiteKey = null;
+      $("btnClearRoute").classList.add("hidden");
+      $("pinCardRouteBtn").classList.remove("active");
+      $("pinCardRouteBtn").textContent = "Rute Maps";
+    }
+
+    async function drawRouteInLeaflet(site) {
+      if (!site || site.lat == null || site.lng == null || !state.map) return;
+      const start = [state.origin.lat, state.origin.lng];
+      const end = [Number(site.lat), Number(site.lng)];
+      if (state.routeLayer) state.map.removeLayer(state.routeLayer);
+
+      let coords = [start, end];
+      let sourceLabel = "garis lurus";
+      try {
+        const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${start[1]},${start[0]};${end[1]},${end[0]}?overview=full&geometries=geojson`);
+        if (res.ok) {
+          const json = await res.json();
+          const line = json?.routes?.[0]?.geometry?.coordinates;
+          if (Array.isArray(line) && line.length > 1) {
+            coords = line.map(([lng, lat]) => [lat, lng]);
+            sourceLabel = "jalur OSRM";
+          }
+        }
+      } catch (_) {}
+
+      state.routeLayer = L.polyline(coords, { color: "#22C55E", weight: 5, opacity: 0.92, dashArray: sourceLabel === "garis lurus" ? "8, 8" : null }).addTo(state.map);
+      state.routedSiteKey = getSiteKey(site);
+      $("btnClearRoute").classList.remove("hidden");
+      $("pinCardRouteBtn").classList.add("active");
+      $("pinCardRouteBtn").textContent = "Rute Aktif";
+      state.map.fitBounds(L.latLngBounds([start, end]), { padding: [55, 55], maxZoom: 16 });
+      showToast(`Rute ke ${site.site_name} (${formatDistance(calcDistanceKm(start[0], start[1], end[0], end[1]))}, ${sourceLabel})`);
+    }
+
+    function normalizeTenantLabel(raw) { return String(raw || "").replace(/\r?\n+/g, " ").replace(/\s*,\s*/g, ", ").replace(/\s+/g, " ").trim(); }
+    function splitTenantTokens(raw) {
+      const n = normalizeTenantLabel(raw);
+      return (!n || n === "-") ? [] : Array.from(new Set(n.split(",").map((t) => normalizeTenantLabel(t)).filter(Boolean)));
+    }
+    function getPrimaryTenant(raw) {
+      const tokens = splitTenantTokens(raw);
+      if (!tokens.length) return "";
+      if (tokens.length === 1) return tokens[0];
+      const priority = ["tsel", "telkomsel", "ioh", "indosat", "isat", "xl", "excl", "smartfren", "naked tower", "surge"];
+      const lowered = tokens.map((t) => ({ orig: t, low: t.toLowerCase() }));
+      for (const p of priority) { const found = lowered.find((x) => x.low === p || x.low.includes(p)); if (found) return found.orig; }
+      return tokens[0];
+    }
+    function tenantMatches(rawTenant, filterVal) {
+      if (filterVal === "Semua") return true;
+      const target = normalizeTenantLabel(filterVal).toLowerCase();
+      return splitTenantTokens(rawTenant).some((t) => t.toLowerCase() === target);
+    }
+    function getTenantTone(token) {
+      const k = String(token || "").toLowerCase();
+      if (k === "semua") return "all";
+      if (k.includes("tsel") || k.includes("telkomsel")) return "tsel";
+      if (k === "xl" || k.includes("excl") || k.includes("smartfren")) return "xl";
+      if (k.includes("ioh") || k.includes("isat") || k.includes("indosat")) return "ioh";
+      if (k.includes("naked")) return "naked";
+      if (k.includes("surge")) return "surge";
+      return "other";
+    }
+
+    function initMap() {
+      state.map = L.map("map", { zoomControl: false }).setView([state.origin.lat, state.origin.lng], 12);
+      state.tileLayers.standard = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(state.map);
+      state.tileLayers.satellite = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "© Esri" });
+      state.markersLayer = L.markerClusterGroup({ maxClusterRadius: 45 });
+      state.map.addLayer(state.markersLayer);
+      renderOriginMarker();
+      updateGpsPillText("GPS Default");
+      applyTheme(state.theme, false);
+    }
+
+    function renderOriginMarker() {
+      if (!state.map) return;
+      if (state.originMarker) state.map.removeLayer(state.originMarker);
+      if (state.radiusCircle) state.map.removeLayer(state.radiusCircle);
+      state.originMarker = L.circleMarker([state.origin.lat, state.origin.lng], { radius: 8, color: "#FFFFFF", weight: 3, fillColor: "#22C55E", fillOpacity: 1 }).addTo(state.map).bindTooltip(state.origin.label, { direction: "top" });
+      if (state.activeRadius !== "all") {
+        state.radiusCircle = L.circle([state.origin.lat, state.origin.lng], { radius: parseFloat(state.activeRadius) * 1000, color: "#22C55E", weight: 2, fillColor: "#4ADE80", fillOpacity: 0.14 }).addTo(state.map);
+      }
+    }
+
+    function detectGps(recenter = false) {
+      $("gpsStatusText").textContent = "Mendeteksi GPS...";
+      $("gpsDot").className = "gps-dot";
+      if (!navigator.geolocation) { updateGpsPillText("GPS Off"); $("gpsDot").className = "gps-dot error"; return; }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          state.userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          if (!state.origin.isCustom) state.origin = { ...state.userLocation, label: "Lokasi GPS Anda", isCustom: false };
+          updateGpsPillText("GPS Aktif"); $("gpsDot").className = "gps-dot active";
+          renderOriginMarker(); applyFilters();
+          if (recenter && state.map) state.map.setView([state.userLocation.lat, state.userLocation.lng], 13);
+        },
+        () => { updateGpsPillText("GPS Default"); $("gpsDot").className = "gps-dot error"; },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    async function fetchSitesFromSheet(showNotification = false) {
+      $("dbSummaryText").textContent = "Menyinkronkan sheet mitigasi...";
+      try {
+        const sep = state.gasUrl.includes("?") ? "&" : "?";
+        const res = await fetch(`${state.gasUrl}${sep}action=sites&_t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (!json.ok || !Array.isArray(json.data)) throw new Error("Format JSON tidak valid");
+        state.sites = sanitizeSites(json.data);
+        localStorage.setItem(STORAGE_KEY_CACHE, JSON.stringify(state.sites));
+        buildTenantFilters(); applyFilters(); renderDatabaseList();
+        $("dbSummaryText").textContent = `${state.sites.length} site dari sheet mitigasi`;
+        if (showNotification) showToast(`Sync sukses: ${state.sites.length} site mitigasi`);
+      } catch (err) {
+        const cached = localStorage.getItem(STORAGE_KEY_CACHE);
+        if (cached && state.sites.length === 0) {
+          state.sites = sanitizeSites(JSON.parse(cached));
+          buildTenantFilters(); applyFilters(); renderDatabaseList();
+          $("dbSummaryText").textContent = `${state.sites.length} site (cache lokal)`;
+        } else {
+          $("dbSummaryText").textContent = "Gagal memuat sheet mitigasi";
+        }
+      }
+    }
+
+    function buildTenantFilters() {
+      const counts = new Map();
+      state.sites.forEach((s) => { const p = getPrimaryTenant(s.tenant); if (p) counts.set(p, (counts.get(p) || 0) + 1); });
+      const uniqueTenants = Array.from(counts.entries()).sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0], "id")).map(([t]) => t);
+      if (state.activeTenant !== "Semua" && !counts.has(state.activeTenant)) state.activeTenant = "Semua";
+      const chips = ["Semua", ...uniqueTenants];
+      $("tenantFilterList").innerHTML = chips.map((t) => `
+        <button type="button" class="tenant-pill ${state.activeTenant === t ? "active" : ""}" data-tenant="${escapeAttr(t)}" data-tone="${getTenantTone(t)}">
+          <span class="tenant-pill-dot"></span><span>${escapeHtml(t)}</span>
+          <span class="tenant-pill-count">${t === "Semua" ? state.sites.length : counts.get(t)}</span>
+        </button>
+      `).join("");
+      $("tenantFilterList").querySelectorAll(".tenant-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeTenant = btn.dataset.tenant; $("dbTenantSelect").value = state.activeTenant;
+          buildTenantFilters(); applyFilters(); renderDatabaseList();
+        });
+      });
+      const prevDb = $("dbTenantSelect").value;
+      $("dbTenantSelect").innerHTML = chips.map((t) => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join("");
+      $("dbTenantSelect").value = chips.includes(prevDb) ? prevDb : state.activeTenant;
+    }
+
+    function applyFilters() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const maxKm = state.activeRadius === "all" ? Infinity : parseFloat(state.activeRadius);
+      state.filteredSites = state.sites
+        .map((s) => ({ ...s, distanceKm: calcDistanceKm(state.origin.lat, state.origin.lng, s.lat, s.lng) }))
+        .filter((s) => tenantMatches(s.tenant, state.activeTenant) && (!isFinite(maxKm) || s.distanceKm <= maxKm) && (!q || `${s.no} ${s.site_id_pti || s.prt_id} ${s.site_id} ${s.site_name} ${s.status_mitigasi} ${s.tenant}`.toLowerCase().includes(q)))
+        .sort((a, b) => a.distanceKm - b.distanceKm);
+      renderMapMarkers(); renderSiteList(); renderOriginMarker();
+      $("resultCountText").textContent = `${state.filteredSites.length} Site`;
+      if (!$("mapSitesDrawer").classList.contains("hidden")) renderMapSitesDrawer();
+    }
+
+    function renderMapSitesDrawer() {
+      const list = state.filteredSites;
+      $("mapDrawerTitle").textContent = `${list.length} Site`;
+      $("mapDrawerList").innerHTML = list.length ? list.map((s) => `
+        <button type="button" class="map-drawer-item">
+          <div class="map-drawer-item-top"><span>No: ${escapeHtml(s.no || "-")} • ${escapeHtml(getPrimaryTenant(s.tenant) || "-")}</span><span class="badge badge-dist">${escapeHtml(formatDistance(s.distanceKm))}</span></div>
+          <div class="map-drawer-item-name">${escapeHtml(s.site_name || "-")}</div>
+          <div class="map-drawer-item-meta">ID: ${escapeHtml(s.site_id || "-")}</div>
+        </button>
+      `).join("") : `<div style="padding:12px;text-align:center;font-size:11.5px;">Tidak ada site.</div>`;
+      $("mapDrawerList").querySelectorAll(".map-drawer-item").forEach((btn, idx) => {
+        btn.addEventListener("click", () => { selectSiteOnMap(list[idx]); $("mapSitesDrawer").classList.add("hidden"); });
+      });
+    }
+
+    function renderMapMarkers() {
+      if (!state.markersLayer) return;
+      state.markersLayer.clearLayers();
+      state.filteredSites.forEach((s) => {
+        if (s.lat == null || s.lng == null) return;
+        const m = L.circleMarker([s.lat, s.lng], { radius: 7, color: "#FFFFFF", weight: 2, fillColor: "#22C55E", fillOpacity: 0.95 });
+        m.on("click", () => selectSiteOnMap(s));
+        state.markersLayer.addLayer(m);
+      });
+    }
+
+    function focusSiteOnMap(site, withRoute = false) {
+      document.querySelectorAll(".nav-tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === "beranda"));
+      $("berandaView").classList.remove("hidden"); $("databaseView").classList.add("hidden"); $("bottomSheet").classList.add("hidden");
+      if (state.map) setTimeout(() => state.map.invalidateSize(), 80);
+      selectSiteOnMap(site);
+      if (withRoute) drawRouteInLeaflet(site);
+    }
+
+    function selectSiteOnMap(site) {
+      state.selectedSite = site;
+      const distKm = typeof site.distanceKm === "number" ? site.distanceKm : calcDistanceKm(state.origin.lat, state.origin.lng, site.lat, site.lng);
+      const isRouted = state.routedSiteKey === getSiteKey(site);
+      $("pinCardTenant").textContent = getPrimaryTenant(site.tenant) || site.tenant || "-";
+      $("pinCardDistance").textContent = formatDistance(distKm);
+      $("pinCardArea").textContent = site.status_mitigasi || "Mitigasi";
+      $("pinCardArea").className = `badge ${getStatusBadgeClass(site.status_mitigasi)}`;
+      $("pinCardName").textContent = site.site_name || "-";
+      $("pinCardCoords").textContent = `PTI: ${site.site_id_pti || site.prt_id || "-"} • ID: ${site.site_id || "-"}`;
+      $("pinCardRouteBtn").classList.toggle("active", isRouted);
+      $("pinCardRouteBtn").textContent = isRouted ? "Rute Aktif" : "Rute Maps";
+      $("pinSummaryCard").classList.remove("hidden");
+      if (site.lat != null && site.lng != null && state.map) state.map.flyTo([site.lat, site.lng], 15, { duration: 0.5 });
+    }
+
+    function buildSiteCardHtml(site, showDistance = true) {
+      const status = site.status_mitigasi || "Mitigasi";
+      return `
+        <div class="site-card-ref">
+          <div class="site-ref-top">
+            <span>No: <strong>${escapeHtml(site.no || "-")}</strong> • <span class="badge badge-tenant">${escapeHtml(getPrimaryTenant(site.tenant) || site.tenant || "-")}</span></span>
+            <span class="badge ${getStatusBadgeClass(status)}">${escapeHtml(status)}</span>
+          </div>
+          <div class="site-ref-title">${escapeHtml(site.site_name || "-")}</div>
+          <div class="site-ref-ids">
+            <span class="badge badge-status-info">ID: ${escapeHtml(site.site_id || "-")}</span>
+            <span class="badge badge-status-warn">PRT: ${escapeHtml(site.site_id_pti || site.prt_id || "-")}</span>
+          </div>
+          <div class="site-ref-actions">
+            <button type="button" class="btn-ref-detail" data-action="detail">Detail</button>
+            <button type="button" class="btn-ref-map" data-action="map">Lihat di Peta</button>
+            ${showDistance ? `<span class="badge badge-dist site-ref-dist">${escapeHtml(formatDistance(site.distanceKm))}</span>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function attachCardActions(container, list) {
+      container.querySelectorAll(".site-card-ref").forEach((card, idx) => {
+        const site = list[idx];
+        card.querySelector('[data-action="detail"]')?.addEventListener("click", (e) => { e.stopPropagation(); openDetailPage(site); });
+        card.querySelector('[data-action="map"]')?.addEventListener("click", (e) => { e.stopPropagation(); focusSiteOnMap(site, false); });
+        card.addEventListener("click", () => focusSiteOnMap(site, false));
+      });
+    }
+
+    function renderSiteList() {
+      const c = $("siteListContainer");
+      const list = state.filteredSites.slice(0, 50);
+      c.innerHTML = list.length ? list.map((s) => buildSiteCardHtml(s, true)).join("") : `<div style="text-align:center;font-size:12px;padding:18px;">Tidak ada site sesuai filter.</div>`;
+      attachCardActions(c, list);
+    }
+
+    function renderDatabaseList() {
+      const q = ($("dbSearchInput").value || "").trim().toLowerCase();
+      const tenant = $("dbTenantSelect").value;
+      const list = state.sites.filter((s) => tenantMatches(s.tenant, tenant) && (!q || `${s.no} ${s.site_id_pti || s.prt_id} ${s.site_id} ${s.site_name} ${s.status_mitigasi} ${s.tenant}`.toLowerCase().includes(q))).slice(0, 120);
+      const c = $("dbListContainer");
+      c.innerHTML = list.length ? list.map((s) => buildSiteCardHtml(s, false)).join("") : `<div style="text-align:center;font-size:12.5px;padding:24px;">Data tidak ditemukan.</div>`;
+      attachCardActions(c, list);
+    }
+
+    function openDetailPage(site) {
+      state.selectedSite = site;
+      const status = site.status_mitigasi || "Mitigasi";
+      $("detailBadgesRow").innerHTML = `
+        <span class="badge badge-tenant">${escapeHtml(getPrimaryTenant(site.tenant) || site.tenant || "-")}</span>
+        <span class="badge ${getStatusBadgeClass(status)}">${escapeHtml(status)}</span>
+        <span class="badge badge-drive">Subfolder Drive</span>
+      `;
+      $("detailSiteName").textContent = site.site_name || "-";
+      $("detailSiteId").textContent = site.site_id || "-";
+      $("detailProtelindoId").textContent = site.site_id_pti || site.prt_id || "-";
+      $("detailDistance").textContent = formatDistance(calcDistanceKm(state.origin.lat, state.origin.lng, site.lat, site.lng));
+      $("detailTopRouteBtn").href = getMapsUrl(site.lat, site.lng);
+      const items = [
+        ["No", site.no || "-"], ["Site ID PTI", site.site_id_pti || site.prt_id || "-"],
+        ["Site ID", site.site_id || "-"], ["Site Name", site.site_name || "-"],
+        ["Latitude", site.lat ?? "-"], ["Longitude", site.lng ?? "-"],
+        ["Status Mitigasi", status], ["Tenant", site.tenant || "-"], ["Height", site.height || "-"]
+      ];
+      $("detailTechGrid").innerHTML = items.map(([k, v]) => `<div class="tech-item"><div class="tech-label">${escapeHtml(k)}</div><div class="tech-val">${escapeHtml(v)}</div></div>`).join("");
+      loadGalleryFromDrive(site.site_id);
+      $("detailPage").classList.remove("hidden");
+    }
+
+    function compressImageToBase64(file, maxWidth = 1280, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Gagal membaca file"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Format gambar tidak valid"));
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderGalleryItems(photos) {
+      const grid = $("photoGalleryGrid");
+      if (!photos || !photos.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;font-size:11.5px;color:var(--text-sub);padding:8px 0;">Belum ada Foto Mitigasi Sungai di Google Drive untuk site ini.</div>`;
+        return;
+      }
+      grid.innerHTML = photos.map((p, idx) => `<div class="gallery-thumb" data-idx="${idx}"><img src="${escapeAttr(p.thumbUrl || p.url)}" alt="${escapeAttr(p.category || "Foto Mitigasi Sungai")}" loading="lazy" /></div>`).join("");
+      grid.querySelectorAll(".gallery-thumb").forEach((el) => {
+        el.addEventListener("click", () => {
+          const item = photos[Number(el.dataset.idx)];
+          $("lightboxImg").src = item.url || item.thumbUrl;
+          $("lightboxCaption").textContent = `${item.category || "Foto Mitigasi Sungai"} • ${item.date || ""}`;
+          $("photoLightbox").classList.remove("hidden");
+        });
+      });
+    }
+
+    async function loadGalleryFromDrive(siteId) {
+      const grid = $("photoGalleryGrid");
+      grid.innerHTML = `<div style="grid-column:1/-1;font-size:11.5px;color:var(--text-sub);padding:8px 0;">Memuat foto dari Google Drive...</div>`;
+      try {
+        const sep = state.gasUrl.includes("?") ? "&" : "?";
+        const res = await fetch(`${state.gasUrl}${sep}action=photos&site_id=${encodeURIComponent(siteId)}&folder_id=${encodeURIComponent(state.driveFolderId)}&_t=${Date.now()}`);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Gagal memuat foto");
+        renderGalleryItems(json.data || []);
+      } catch (_) {
+        grid.innerHTML = `<div style="grid-column:1/-1;font-size:11.5px;color:#EF4444;padding:8px 0;">Gagal memuat foto dari Drive.</div>`;
+      }
+    }
+
+    async function uploadPhotoToDrive(file) {
+      if (!state.selectedSite) return;
+      const btn = $("btnAddPhoto");
+      const orig = btn.textContent;
+      btn.disabled = true; btn.textContent = "Mengunggah...";
+      try {
+        const dataUrl = await compressImageToBase64(file, 1280, 0.78);
+        const category = $("photoCategorySelect").value;
+        const siteId = state.selectedSite.site_id;
+        const res = await fetch(state.gasUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "upload_photo", site_id: siteId, folderId: state.driveFolderId, category, fileName: `${siteId}_Foto_Mitigasi_Sungai_${Date.now()}.jpg`, mimeType: "image/jpeg", base64: dataUrl })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Upload gagal");
+        showToast("Foto Mitigasi Sungai berhasil diunggah!");
+        loadGalleryFromDrive(siteId);
+      } catch (err) {
+        showToast("Gagal upload: " + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = orig;
+      }
+    }
+
+    function sanitizeSites(list) {
+      if (!Array.isArray(list)) return [];
+      return list.filter((s) => {
+        if (!s) return false;
+        const id = String(s.site_id || "").trim().toLowerCase();
+        const name = String(s.site_name || "").trim().toLowerCase();
+        const lat = Number(s.lat); const lng = Number(s.lng);
+        return id !== "site id" && name !== "site name" && Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0;
+      }).map((s) => ({ ...s, tenant: normalizeTenantLabel(s.tenant) || "-" }));
+    }
+
+    function escapeHtml(str) { return String(str ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m])); }
+    function escapeAttr(str) { return escapeHtml(str); }
+
+    function bindEvents() {
+      updateClock(); setInterval(updateClock, 30000);
+      $("btnThemeToggle").addEventListener("click", () => applyTheme(state.theme === "dark" ? "light" : "dark", true));
+      $("gpsStatusPill").addEventListener("click", () => detectGps(true));
+      $("btnLocateMe").addEventListener("click", () => detectGps(true));
+      $("btnOpenNearbySheet").addEventListener("click", () => { $("bottomSheet").classList.toggle("hidden"); setTimeout(() => state.map?.invalidateSize(), 80); });
+      $("sheetHandle").addEventListener("click", () => { $("bottomSheet").classList.add("hidden"); setTimeout(() => state.map?.invalidateSize(), 80); });
+      $("resultCounterBadge").addEventListener("click", () => { const d = $("mapSitesDrawer"); if (d.classList.contains("hidden")) { renderMapSitesDrawer(); d.classList.remove("hidden"); } else d.classList.add("hidden"); });
+      $("btnCloseMapDrawer").addEventListener("click", () => $("mapSitesDrawer").classList.add("hidden"));
+      $("btnClearRoute").addEventListener("click", clearRouteInLeaflet);
+      $("btnLayerMenu").addEventListener("click", () => $("layerPopover").classList.toggle("hidden"));
+      document.querySelectorAll(".layer-option").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const layer = btn.dataset.layer;
+          state.activeLayerName = layer;
+          document.querySelectorAll(".layer-option").forEach((b) => b.classList.toggle("active", b === btn));
+          Object.values(state.tileLayers).forEach((l) => state.map.removeLayer(l));
+          state.tileLayers[layer].addTo(state.map);
+          applyTheme(state.theme, false);
+          $("layerPopover").classList.add("hidden");
+        });
+      });
+      document.querySelectorAll(".radius-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".radius-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active"); state.activeRadius = btn.dataset.radius; applyFilters();
+        });
+      });
+      $("searchInput").addEventListener("input", () => {
+        const val = $("searchInput").value;
+        $("clearSearchBtn").classList.toggle("hidden", !val);
+        if (val.trim().length < 2) { $("searchSuggestions").classList.add("hidden"); return; }
+        const q = val.toLowerCase();
+        const matches = state.sites.filter((s) => `${s.site_id_pti || ""} ${s.site_id || ""} ${s.site_name || ""}`.toLowerCase().includes(q)).slice(0, 6);
+        if (!matches.length) { $("searchSuggestions").classList.add("hidden"); return; }
+        $("searchSuggestions").innerHTML = matches.map((s, i) => `<div class="suggestion-item" data-i="${i}"><div class="sugg-title">${escapeHtml(s.site_name)}</div><div class="sugg-sub">ID: ${escapeHtml(s.site_id || "-")}</div></div>`).join("");
+        $("searchSuggestions").classList.remove("hidden");
+        $("searchSuggestions").querySelectorAll(".suggestion-item").forEach((el) => {
+          el.addEventListener("click", () => { const site = matches[Number(el.dataset.i)]; $("searchInput").value = site.site_name; state.searchQuery = site.site_name; $("searchSuggestions").classList.add("hidden"); applyFilters(); selectSiteOnMap(site); });
+        });
+      });
+      $("clearSearchBtn").addEventListener("click", () => { $("searchInput").value = ""; state.searchQuery = ""; $("clearSearchBtn").classList.add("hidden"); $("searchSuggestions").classList.add("hidden"); applyFilters(); });
+      $("searchForm").addEventListener("submit", (e) => { e.preventDefault(); state.searchQuery = $("searchInput").value; $("searchSuggestions").classList.add("hidden"); applyFilters(); });
+      $("btnClosePinCard").addEventListener("click", () => $("pinSummaryCard").classList.add("hidden"));
+      $("pinCardRouteBtn").addEventListener("click", () => { if (!state.selectedSite) return; if (state.routedSiteKey === getSiteKey(state.selectedSite)) { clearRouteInLeaflet(); showToast("Rute dihapus"); } else drawRouteInLeaflet(state.selectedSite); });
+      $("pinCardDetailBtn").addEventListener("click", () => state.selectedSite && openDetailPage(state.selectedSite));
+      document.querySelectorAll(".nav-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".nav-tab").forEach((t) => t.classList.remove("active")); tab.classList.add("active");
+          const target = tab.dataset.tab;
+          $("berandaView").classList.toggle("hidden", target !== "beranda");
+          $("databaseView").classList.toggle("hidden", target !== "database");
+          if (target === "beranda") setTimeout(() => state.map?.invalidateSize(), 100);
+        });
+      });
+      $("btnDbSync").addEventListener("click", () => fetchSitesFromSheet(true));
+      $("dbSearchInput").addEventListener("input", renderDatabaseList);
+      $("dbTenantSelect").addEventListener("change", () => { state.activeTenant = $("dbTenantSelect").value; buildTenantFilters(); applyFilters(); renderDatabaseList(); });
+      $("btnDetailBack").addEventListener("click", () => $("detailPage").classList.add("hidden"));
+      $("detailGmapsBtn").addEventListener("click", () => { if (!state.selectedSite) return; $("detailPage").classList.add("hidden"); focusSiteOnMap(state.selectedSite, true); });
+      $("copySiteIdBtn").addEventListener("click", () => { navigator.clipboard?.writeText($("detailSiteId").textContent); showToast("Site ID disalin"); });
+      $("copyProtelindoBtn").addEventListener("click", () => { navigator.clipboard?.writeText($("detailProtelindoId").textContent); showToast("Site ID PTI disalin"); });
+      $("btnAddPhoto").addEventListener("click", () => $("photoFileInput").click());
+      $("photoFileInput").addEventListener("change", (e) => { const file = e.target.files?.[0]; if (file && state.selectedSite) uploadPhotoToDrive(file); e.target.value = ""; });
+      $("btnDriveSettings").addEventListener("click", () => { $("gasUrlInput").value = state.gasUrl; $("driveFolderIdInput").value = state.driveFolderId; $("driveModal").classList.remove("hidden"); });
+      $("btnCloseDriveModal").addEventListener("click", () => $("driveModal").classList.add("hidden"));
+      $("btnCancelModal").addEventListener("click", () => $("driveModal").classList.add("hidden"));
+      $("btnSaveDriveConfig").addEventListener("click", () => {
+        const u = $("gasUrlInput").value.trim(); const f = $("driveFolderIdInput").value.trim();
+        if (u) { state.gasUrl = u; localStorage.setItem(STORAGE_KEY_URL, u); }
+        if (f) { state.driveFolderId = f; localStorage.setItem(STORAGE_KEY_DRIVE_FOLDER_ID, f); }
+        $("driveModal").classList.add("hidden"); fetchSitesFromSheet(true);
+      });
+      $("btnCloseLightbox").addEventListener("click", () => $("photoLightbox").classList.add("hidden"));
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initMap(); bindEvents(); detectGps(false); fetchSitesFromSheet(false);
+    });
+  </script>
+</body>
+</html>
