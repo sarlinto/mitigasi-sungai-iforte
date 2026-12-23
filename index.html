@@ -39,15 +39,17 @@
       --indigo-700: #4338CA;
       --rose-100: #FFE4E6;
       --rose-700: #BE123C;
+      --danger: #EF4444;
+      --danger-soft: #FEE2E2;
       --teal-500: #14B8A6;
 
       --text-main: #0F2942;
       --text-sub: #476A8A;
       --border: rgba(14, 165, 233, 0.24);
       --glass-strong: rgba(255, 255, 255, 0.90);
-      --header-bg: rgba(240, 249, 255, 0.82);
-      --surface-soft: rgba(255, 255, 255, 0.88);
-      --sheet-bg: rgba(240, 249, 255, 0.95);
+      --header-bg: rgba(240, 249, 255, 0.85);
+      --surface-soft: rgba(255, 255, 255, 0.90);
+      --sheet-bg: rgba(240, 249, 255, 0.96);
       --frame-border: #FFFFFF;
       --island-bg: #0F2942;
       --shadow-sm: 0 4px 14px rgba(2, 132, 199, 0.10);
@@ -77,14 +79,16 @@
       --indigo-700: #A5B4FC;
       --rose-100: #3F1220;
       --rose-700: #FDA4AF;
+      --danger: #EF4444;
+      --danger-soft: #450A0A;
 
       --text-main: #ECFDF5;
       --text-sub: #94B8CE;
       --border: rgba(74, 222, 128, 0.22);
-      --glass-strong: rgba(13, 27, 42, 0.92);
-      --header-bg: rgba(10, 22, 36, 0.88);
-      --surface-soft: rgba(17, 36, 56, 0.92);
-      --sheet-bg: rgba(11, 24, 38, 0.96);
+      --glass-strong: rgba(13, 27, 42, 0.94);
+      --header-bg: rgba(10, 22, 36, 0.92);
+      --surface-soft: rgba(17, 36, 56, 0.94);
+      --sheet-bg: rgba(11, 24, 38, 0.97);
       --frame-border: #1B334D;
       --island-bg: #020817;
       --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
@@ -101,6 +105,7 @@
       background: var(--body-grad);
       color: var(--text-main);
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -109,11 +114,12 @@
     }
 
     .hidden { display: none !important; }
-    .device-stage { width: 100%; height: 100vh; display: flex; justify-content: center; align-items: center; }
+    .device-stage { width: 100%; height: 100vh; height: 100dvh; display: flex; justify-content: center; align-items: center; }
 
     .iphone-16-pro {
       width: 100%;
       height: 100vh;
+      height: 100dvh;
       background: var(--river-bg) center / cover no-repeat;
       position: relative;
       display: flex;
@@ -134,7 +140,7 @@
     }
 
     .iphone-status-bar {
-      display: none; align-items: center; justify-content: space-between;
+      display: none; align-items: center; justify-content: space-between; flex-shrink: 0;
       padding: 10px 24px 6px; background: var(--header-bg); backdrop-filter: blur(10px);
       color: var(--text-main); font-size: 12px; font-weight: 700; z-index: 30;
     }
@@ -143,13 +149,14 @@
     .status-icons { display: flex; align-items: center; gap: 6px; font-size: 10px; }
 
     .iphone-home-indicator {
-      display: none; position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+      display: none; position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%);
       width: 120px; height: 4px; background: var(--text-sub); opacity: 0.35; border-radius: 99px; z-index: 100; pointer-events: none;
     }
 
-    .app-screen { flex: 1; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+    .app-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; }
 
     .app-header {
+      flex-shrink: 0;
       background: var(--header-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       padding: 12px 14px; border-bottom: 1px solid var(--border); z-index: 40; box-shadow: var(--shadow-sm);
     }
@@ -244,14 +251,47 @@
     .radius-btn { flex: 1; border: none; background: transparent; color: var(--text-sub); border-radius: 11px; padding: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .radius-btn.active { background: linear-gradient(135deg, #4ADE80 0%, #16A34A 100%); color: #FFFFFF; font-weight: 800; }
 
-    .main-content { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+    .main-content { flex: 1; min-height: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; }
     .map-section { flex: 1; position: relative; width: 100%; height: 100%; }
     #map { width: 100%; height: 100%; z-index: 1; }
 
-    .map-top-overlay { position: absolute; top: 12px; left: 12px; z-index: 20; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    /* Efek Denyut (Pulse) Lokasi Saya */
+    .user-pulse-icon {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .user-pulse-dot {
+      width: 14px;
+      height: 14px;
+      background: #22C55E;
+      border: 3px solid #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      z-index: 2;
+    }
+    .user-pulse-ring {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.55);
+      animation: userPulse 1.8s ease-out infinite;
+      z-index: 1;
+    }
+    @keyframes userPulse {
+      0% { transform: scale(1); opacity: 0.9; }
+      100% { transform: scale(3.4); opacity: 0; }
+    }
+
+    .map-top-overlay { position: absolute; top: 12px; left: 12px; z-index: 20; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: calc(100% - 70px); }
     .result-counter-badge { background: var(--glass-strong); backdrop-filter: blur(10px); padding: 6px 12px; border-radius: 99px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; cursor: pointer; }
     .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint-500); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28); }
     .map-live-pill { background: var(--mint-100); color: var(--mint-700); border: 1px solid var(--mint-200); border-radius: 99px; padding: 5px 10px; font-size: 10.5px; font-weight: 800; }
+    .map-highrisk-pill { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 99px; padding: 5px 10px; font-size: 10.5px; font-weight: 800; }
     .map-route-chip { background: #0284C7; color: #FFFFFF; border: none; border-radius: 99px; padding: 6px 11px; font-size: 11px; font-weight: 700; cursor: pointer; }
 
     .map-sites-drawer { position: absolute; top: 56px; left: 12px; width: min(305px, calc(100% - 76px)); max-height: calc(100% - 74px); background: var(--sheet-bg); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow-md); z-index: 28; display: flex; flex-direction: column; overflow: hidden; }
@@ -265,11 +305,24 @@
     .map-drawer-item-meta { font-size: 10.5px; color: var(--text-sub); }
 
     .map-side-controls { position: absolute; right: 12px; top: 12px; z-index: 22; display: flex; flex-direction: column; gap: 8px; }
-    .map-fab { width: 40px; height: 40px; border-radius: 13px; border: 1px solid var(--border); background: var(--glass-strong); backdrop-filter: blur(8px); color: var(--mint-600); box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .map-fab { width: 42px; height: 42px; border-radius: 13px; border: 1px solid var(--border); background: var(--glass-strong); backdrop-filter: blur(8px); color: var(--mint-600); box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; }
+    .map-fab:active { transform: scale(0.94); }
     .map-fab svg { width: 20px; height: 20px; }
 
+    /* Tombol Khusus High Risk (<= 10m) */
+    .map-fab.high-risk-fab {
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+    .map-fab.high-risk-fab.active {
+      background: var(--danger);
+      color: #FFFFFF;
+      border-color: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.30);
+    }
+
     .layer-switcher-wrap { position: relative; }
-    .layer-popover { position: absolute; right: 48px; top: 0; background: var(--glass-strong); border: 1px solid var(--border); border-radius: 14px; padding: 8px; width: 145px; box-shadow: var(--shadow-md); }
+    .layer-popover { position: absolute; right: 50px; top: 0; background: var(--glass-strong); border: 1px solid var(--border); border-radius: 14px; padding: 8px; width: 145px; box-shadow: var(--shadow-md); }
     .layer-popover-title { font-size: 10px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; padding: 2px 6px 6px; }
     .layer-option { width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 8px; border: none; background: transparent; font-size: 12px; font-weight: 700; color: var(--text-main); cursor: pointer; }
     .layer-option.active { background: var(--mint-100); color: var(--mint-700); }
@@ -282,12 +335,12 @@
     .pin-card-close svg { width: 14px; height: 14px; }
     .pin-card-header { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; padding-right: 26px; }
 
-    /* Badge tambahan */
     .badge { font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
     .badge-tenant { background: var(--sky-100); color: var(--sky-700); border: 1px solid var(--sky-200); }
     .badge-dist { background: var(--mint-100); color: var(--mint-700); border: 1px solid var(--mint-200); }
     .badge-status-ok { background: var(--mint-100); color: var(--mint-700); border: 1px solid var(--mint-200); }
     .badge-status-warn { background: var(--amber-100); color: var(--amber-700); }
+    .badge-status-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.45); }
     .badge-status-info { background: var(--indigo-100); color: var(--indigo-700); }
     .badge-drive { background: #CCFBF1; color: #0F766E; }
 
@@ -299,7 +352,7 @@
     .btn-route-sm.active { background: #0284C7; color: #FFFFFF; }
     .btn-detail-sm { background: linear-gradient(135deg, #22C55E 0%, #0EA5E9 100%); color: #fff; }
 
-    .bottom-sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--sheet-bg); backdrop-filter: blur(14px); border-top-left-radius: 24px; border-top-right-radius: 24px; border-top: 1px solid var(--border); box-shadow: var(--shadow-md); z-index: 35; display: flex; flex-direction: column; height: 56%; }
+    .bottom-sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--sheet-bg); backdrop-filter: blur(14px); border-top-left-radius: 24px; border-top-right-radius: 24px; border-top: 1px solid var(--border); box-shadow: var(--shadow-md); z-index: 35; display: flex; flex-direction: column; height: 58%; }
     .sheet-handle-area { padding: 8px 16px 10px; background: var(--surface-soft); border-top-left-radius: 24px; border-top-right-radius: 24px; border-bottom: 1px solid var(--border); cursor: pointer; }
     .sheet-grabber { width: 38px; height: 4px; border-radius: 99px; background: var(--mint-500); opacity: 0.6; margin: 0 auto 8px; }
     .sheet-header-row { display: flex; align-items: center; justify-content: space-between; }
@@ -318,7 +371,7 @@
     .btn-ref-map { border: 1px solid var(--border); background: var(--sky-100); color: var(--sky-700); font-size: 12px; font-weight: 700; padding: 6px 13px; border-radius: 10px; cursor: pointer; }
     .site-ref-dist { margin-left: auto; }
 
-    .database-view { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 14px 14px 0; }
+    .database-view { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: 14px 14px 0; }
     .db-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .db-header h2 { font-size: 18px; font-weight: 800; }
     .db-header p { font-size: 11.5px; color: var(--text-sub); }
@@ -328,14 +381,47 @@
     .db-toolbar input { flex: 1; }
     .db-list-container { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 16px; }
 
-    .bottom-nav { height: 64px; background: var(--header-bg); backdrop-filter: blur(14px); border-top: 1px solid var(--border); display: flex; z-index: 45; padding: 4px 10px env(safe-area-inset-bottom, 0); gap: 8px; }
-    .nav-tab { flex: 1; border: none; background: transparent; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; color: var(--text-sub); font-family: inherit; }
-    .nav-tab.active { color: var(--mint-700); background: var(--mint-100); border: 1px solid var(--mint-200); }
-    .nav-icon { font-size: 17px; }
-    .nav-label { font-size: 11px; font-weight: 800; }
+    /* Tab Bawah Diperbaiki (Lebih Besar & Jelas di iPhone 16 Pro) */
+    .bottom-nav {
+      flex-shrink: 0;
+      min-height: 76px;
+      background: var(--header-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 45;
+      padding: 8px 12px max(12px, env(safe-area-inset-bottom));
+      gap: 10px;
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.08);
+    }
+    .nav-tab {
+      flex: 1;
+      min-height: 52px;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--text-sub);
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+    .nav-tab.active {
+      color: var(--mint-700);
+      background: var(--mint-100);
+      border-color: var(--mint-200);
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-icon { font-size: 21px; line-height: 1; }
+    .nav-label { font-size: 14px; font-weight: 800; }
 
     .detail-page { position: absolute; inset: 0; background: var(--river-bg) center / cover no-repeat; z-index: 60; display: flex; flex-direction: column; }
-    .detail-topbar { height: 56px; background: var(--header-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 12px; }
+    .detail-topbar { height: 56px; flex-shrink: 0; background: var(--header-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 12px; }
     .detail-back-btn, .detail-top-route { border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-main); padding: 6px 11px; border-radius: 11px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; cursor: pointer; }
     .detail-top-route { background: var(--mint-100); color: var(--mint-700); border-color: var(--mint-200); }
     .detail-back-btn svg { width: 15px; height: 15px; }
@@ -388,14 +474,14 @@
     .btn-secondary { background: var(--surface-soft); color: var(--text-main); border: 1px solid var(--border); }
     .btn-primary-orange { background: linear-gradient(135deg, #22C55E 0%, #0284C7 100%); color: #fff; }
 
-    .toast-banner { position: absolute; bottom: 76px; left: 50%; transform: translateX(-50%); background: #0F2942; color: #ECFDF5; border: 1px solid var(--mint-500); padding: 9px 16px; border-radius: 99px; font-size: 12px; font-weight: 700; z-index: 120; box-shadow: var(--shadow-md); max-width: 90%; text-align: center; }
+    .toast-banner { position: absolute; bottom: 92px; left: 50%; transform: translateX(-50%); background: #0F2942; color: #ECFDF5; border: 1px solid var(--mint-500); padding: 9px 16px; border-radius: 99px; font-size: 12px; font-weight: 700; z-index: 120; box-shadow: var(--shadow-md); max-width: 90%; text-align: center; }
   </style>
 </head>
 <body>
   <div class="device-stage">
     <div class="iphone-16-pro" id="appShell">
       <div class="iphone-status-bar" aria-hidden="true">
-        <span class="status-time" id="statusTime">01.30</span>
+        <span class="status-time" id="statusTime">09.38</span>
         <div class="dynamic-island"><span class="island-camera"></span></div>
         <div class="status-icons"><span>5G</span><span>100%</span></div>
       </div>
@@ -467,7 +553,7 @@
                 <span class="pulse-dot"></span>
                 <span id="resultCountText">0 Site</span>
               </div>
-              <span class="map-live-pill">🌿 Mitigasi Aktif</span>
+              <span class="map-live-pill" id="activeStatusPill">🌿 Mitigasi Aktif</span>
               <button type="button" class="map-route-chip hidden" id="btnClearRoute">Hapus Rute &times;</button>
             </div>
 
@@ -503,6 +589,15 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" />
                   <circle cx="4" cy="6" r="1.5" fill="currentColor" /><circle cx="4" cy="12" r="1.5" fill="currentColor" /><circle cx="4" cy="18" r="1.5" fill="currentColor" />
+                </svg>
+              </button>
+
+              <!-- Tombol Filter High Risk (<= 10m) -->
+              <button type="button" class="map-fab high-risk-fab" id="btnHighRiskFilter" title="Filter High Risk (<= 10m)" aria-label="Filter High Risk (<= 10m)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                  <line x1="12" y1="9" x2="12" y2="13" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
                 </svg>
               </button>
             </div>
@@ -668,6 +763,7 @@
       filteredSites: [],
       activeTenant: "Semua",
       activeRadius: "all",
+      onlyHighRisk: false,
       searchQuery: "",
       userLocation: { lat: -6.2859, lng: 106.9446 },
       origin: { lat: -6.2859, lng: 106.9446, label: "Lokasi GPS Anda", isCustom: false },
@@ -710,11 +806,27 @@
       if (notify) showToast(state.theme === "dark" ? "Mode Gelap aktif" : "Mode Terang aktif");
     }
 
+    function isHighRiskStatus(status) {
+      const s = String(status || "").toLowerCase().replace(/\s+/g, " ").trim();
+      return s.includes("high risk") || s.includes("<= 10m") || s.includes("<=10m") || s.includes("≤ 10m") || s.includes("≤10m");
+    }
+
     function getStatusBadgeClass(status) {
+      if (isHighRiskStatus(status)) return "badge-status-danger";
       const s = String(status || "").toLowerCase();
       if (s.includes("aman") || s.includes("selesai") || s.includes("ok") || s.includes("mitigasi")) return "badge-status-ok";
-      if (s.includes("kritis") || s.includes("rawan") || s.includes("tinggi") || s.includes("belum")) return "badge-status-warn";
+      if (s.includes("kritis") || s.includes("rawan") || s.includes("tinggi") || s.includes("medium") || s.includes("belum")) return "badge-status-warn";
       return "badge-status-info";
+    }
+
+    function getTenantColor(token) {
+      const k = String(token || "").toLowerCase();
+      if (k.includes("tsel") || k.includes("telkomsel")) return "#F43F5E";
+      if (k === "xl" || k.includes("excl") || k.includes("smartfren")) return "#10B981";
+      if (k.includes("ioh") || k.includes("isat") || k.includes("indosat")) return "#F59E0B";
+      if (k.includes("naked")) return "#6366F1";
+      if (k.includes("surge") || k.includes("telemedia")) return "#0EA5E9";
+      return "#22C55E";
     }
 
     function updateClock() {
@@ -836,9 +948,26 @@
       if (!state.map) return;
       if (state.originMarker) state.map.removeLayer(state.originMarker);
       if (state.radiusCircle) state.map.removeLayer(state.radiusCircle);
-      state.originMarker = L.circleMarker([state.origin.lat, state.origin.lng], { radius: 8, color: "#FFFFFF", weight: 3, fillColor: "#22C55E", fillOpacity: 1 }).addTo(state.map).bindTooltip(state.origin.label, { direction: "top" });
+
+      const pulseIcon = L.divIcon({
+        className: "",
+        html: `<div class="user-pulse-icon"><span class="user-pulse-ring"></span><span class="user-pulse-dot"></span></div>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+      });
+
+      state.originMarker = L.marker([state.origin.lat, state.origin.lng], { icon: pulseIcon, zIndexOffset: 1000 })
+        .addTo(state.map)
+        .bindTooltip(state.origin.label, { direction: "top", offset: [0, -10] });
+
       if (state.activeRadius !== "all") {
-        state.radiusCircle = L.circle([state.origin.lat, state.origin.lng], { radius: parseFloat(state.activeRadius) * 1000, color: "#22C55E", weight: 2, fillColor: "#4ADE80", fillOpacity: 0.14 }).addTo(state.map);
+        state.radiusCircle = L.circle([state.origin.lat, state.origin.lng], {
+          radius: parseFloat(state.activeRadius) * 1000,
+          color: "#22C55E",
+          weight: 2,
+          fillColor: "#4ADE80",
+          fillOpacity: 0.14
+        }).addTo(state.map);
       }
     }
 
@@ -912,21 +1041,40 @@
       const maxKm = state.activeRadius === "all" ? Infinity : parseFloat(state.activeRadius);
       state.filteredSites = state.sites
         .map((s) => ({ ...s, distanceKm: calcDistanceKm(state.origin.lat, state.origin.lng, s.lat, s.lng) }))
-        .filter((s) => tenantMatches(s.tenant, state.activeTenant) && (!isFinite(maxKm) || s.distanceKm <= maxKm) && (!q || `${s.no} ${s.site_id_pti || s.prt_id} ${s.site_id} ${s.site_name} ${s.status_mitigasi} ${s.tenant}`.toLowerCase().includes(q)))
+        .filter((s) => {
+          if (state.onlyHighRisk && !isHighRiskStatus(s.status_mitigasi)) return false;
+          if (!tenantMatches(s.tenant, state.activeTenant)) return false;
+          if (isFinite(maxKm) && s.distanceKm > maxKm) return false;
+          if (q && !`${s.no} ${s.site_id_pti || s.prt_id} ${s.site_id} ${s.site_name} ${s.status_mitigasi} ${s.tenant}`.toLowerCase().includes(q)) return false;
+          return true;
+        })
         .sort((a, b) => a.distanceKm - b.distanceKm);
-      renderMapMarkers(); renderSiteList(); renderOriginMarker();
+
+      renderMapMarkers();
+      renderSiteList();
+      renderOriginMarker();
       $("resultCountText").textContent = `${state.filteredSites.length} Site`;
+
+      const pill = $("activeStatusPill");
+      if (state.onlyHighRisk) {
+        pill.className = "map-highrisk-pill";
+        pill.textContent = "⚠️ High Risk (<= 10m)";
+      } else {
+        pill.className = "map-live-pill";
+        pill.textContent = "🌿 Mitigasi Aktif";
+      }
+
       if (!$("mapSitesDrawer").classList.contains("hidden")) renderMapSitesDrawer();
     }
 
     function renderMapSitesDrawer() {
       const list = state.filteredSites;
-      $("mapDrawerTitle").textContent = `${list.length} Site`;
+      $("mapDrawerTitle").textContent = state.onlyHighRisk ? `High Risk (<= 10m): ${list.length} Site` : `${list.length} Site`;
       $("mapDrawerList").innerHTML = list.length ? list.map((s) => `
         <button type="button" class="map-drawer-item">
           <div class="map-drawer-item-top"><span>No: ${escapeHtml(s.no || "-")} • ${escapeHtml(getPrimaryTenant(s.tenant) || "-")}</span><span class="badge badge-dist">${escapeHtml(formatDistance(s.distanceKm))}</span></div>
           <div class="map-drawer-item-name">${escapeHtml(s.site_name || "-")}</div>
-          <div class="map-drawer-item-meta">ID: ${escapeHtml(s.site_id || "-")}</div>
+          <div class="map-drawer-item-meta">ID: ${escapeHtml(s.site_id || "-")} • ${escapeHtml(s.status_mitigasi || "-")}</div>
         </button>
       `).join("") : `<div style="padding:12px;text-align:center;font-size:11.5px;">Tidak ada site.</div>`;
       $("mapDrawerList").querySelectorAll(".map-drawer-item").forEach((btn, idx) => {
@@ -939,7 +1087,17 @@
       state.markersLayer.clearLayers();
       state.filteredSites.forEach((s) => {
         if (s.lat == null || s.lng == null) return;
-        const m = L.circleMarker([s.lat, s.lng], { radius: 7, color: "#FFFFFF", weight: 2, fillColor: "#22C55E", fillOpacity: 0.95 });
+        const highRisk = isHighRiskStatus(s.status_mitigasi);
+        const primaryTenant = getPrimaryTenant(s.tenant);
+        const markerColor = highRisk ? "#EF4444" : getTenantColor(primaryTenant);
+
+        const m = L.circleMarker([s.lat, s.lng], {
+          radius: highRisk ? 8.5 : 7,
+          color: "#FFFFFF",
+          weight: highRisk ? 2.5 : 2,
+          fillColor: markerColor,
+          fillOpacity: 0.96
+        });
         m.on("click", () => selectSiteOnMap(s));
         state.markersLayer.addLayer(m);
       });
@@ -1137,6 +1295,19 @@
       $("btnLocateMe").addEventListener("click", () => detectGps(true));
       $("btnOpenNearbySheet").addEventListener("click", () => { $("bottomSheet").classList.toggle("hidden"); setTimeout(() => state.map?.invalidateSize(), 80); });
       $("sheetHandle").addEventListener("click", () => { $("bottomSheet").classList.add("hidden"); setTimeout(() => state.map?.invalidateSize(), 80); });
+
+      // Event Tombol Filter High Risk (<= 10m)
+      $("btnHighRiskFilter").addEventListener("click", () => {
+        state.onlyHighRisk = !state.onlyHighRisk;
+        $("btnHighRiskFilter").classList.toggle("active", state.onlyHighRisk);
+        applyFilters();
+        if (state.onlyHighRisk) {
+          showToast(`Menampilkan ${state.filteredSites.length} site High Risk (<= 10m)`);
+        } else {
+          showToast("Menampilkan semua status mitigasi");
+        }
+      });
+
       $("resultCounterBadge").addEventListener("click", () => { const d = $("mapSitesDrawer"); if (d.classList.contains("hidden")) { renderMapSitesDrawer(); d.classList.remove("hidden"); } else d.classList.add("hidden"); });
       $("btnCloseMapDrawer").addEventListener("click", () => $("mapSitesDrawer").classList.add("hidden"));
       $("btnClearRoute").addEventListener("click", clearRouteInLeaflet);
